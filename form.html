@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lead Intake Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f4f4f4;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 15px;
+            color: #555;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            margin-top: 20px;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Lead Intake Form</h1>
+
+    <form method="POST" action="http://localhost:5678/webhook-test/lead-intake">
+
+        <label>Full Name</label>
+        <input type="text" name="name" placeholder="Enter your name">
+
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="Enter your email">
+
+        <label>Company Name</label>
+        <input type="text" name="Company" placeholder="Enter company name">
+
+        <label>Service Required</label>
+        <select name="service">
+            <option value="">Select a Service</option>
+            <option value="AI Automation">AI Automation</option>
+            <option value="Website Development">Website Development</option>
+            <option value="Data Analysis">Data Analysis</option>
+            <option value="Graphic Design">Graphic Design</option>
+            
+        </select>
+
+        <label>Budget ($)</label>
+        <input type="number" name="budget" placeholder="Enter budget">
+
+        <label>Message</label>
+        <textarea name="message" placeholder="Tell us about your project..."></textarea>
+
+        <button type="submit">Submit</button>
+
+    </form>
+</div>
+
+</body>
+</html>
