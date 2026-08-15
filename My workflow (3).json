@@ -1,0 +1,1727 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const lead = items[0].json;\n\nconst now = new Date().toISOString(); // full timestamp, e.g. 2026-08-13T09:15:00.000Z\n\nconst finalLead = {\n    name: lead.name || '',\n    email: lead.email || '',\n    company: lead.company || '',\n    service: lead.service || '',\n    budget: Number(lead.budget) || 0,\n    category: lead.category || 'Uncategorized',\n    priority: lead.priority || 'Undefined',\n    message: lead.message || '',\n    FollowUpCount: 0,\n    Status: 'Pending',\n    Response: '',\n    LastFollowUpDate: now\n};\n\nreturn [{ json: finalLead }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        192
+      ],
+      "id": "beec469f-1872-4c4c-a9ed-bcf7adec90c6",
+      "name": "Prepare Final Lead"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        176,
+        160
+      ],
+      "id": "fc99af4b-d4d0-4d5c-b8dd-ad4475ef2122",
+      "name": "Merge Service Branches"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = items[0].json;\nconst budget = Number(data.budget) || 0;\ndata.budget = budget;\n\nif (budget >= 1000) {\n    data.priority = \"High\";\n} else if (budget >= 500 && budget < 1000) {\n    data.priority = \"Medium\";\n} else if (budget > 0 && budget < 500) {\n    data.priority = \"Low\";\n} else {\n    data.priority = \"Undefined\";\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        192
+      ],
+      "id": "d2e67874-f869-498c-94a6-3a05e1d99d25",
+      "name": "Calculate Priority"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = items[0].json.body || items[0].json;\n\nconst lead = {\n    name: body.name || '',\n    email: body.email || '',\n    company: body.company || body.Company || '',\n    service: body.service || '',\n    budget: body.budget,\n    message: body.message || '',\n    category: \"Automation\"\n};\n\nreturn [{ json: lead }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        0
+      ],
+      "id": "3edf198e-76de-4873-b527-d68c3033774c",
+      "name": "Add Category : AI Automation"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Yeh branch tab execute hogi jab service = \"Website Development\"\nconst body = items[0].json.body || items[0].json;\n\nconst lead = {\n    name: body.name || '',\n    email: body.email || '',\n    company: body.company || body.Company || '',\n    service: body.service || '',\n    budget: body.budget,\n    message: body.message || '',\n    category: \"Web Development\"\n};\n\nreturn [{ json: lead }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        192
+      ],
+      "id": "177fe412-c218-44d1-9de4-1e68e103f7c6",
+      "name": "Add Category : Web Developement"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Yeh branch tab execute hogi jab service = \"Data Analysis\"\nconst body = items[0].json.body || items[0].json;\n\nconst lead = {\n    name: body.name || '',\n    email: body.email || '',\n    company: body.company || body.Company || '',\n    service: body.service || '',\n    budget: body.budget,\n    message: body.message || '',\n    category: \"Data\"\n};\n\nreturn [{ json: lead }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        384
+      ],
+      "id": "ff0714ec-ecd5-43b1-9bc5-da478b290fbf",
+      "name": "Add Category : Data Analysis"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Yeh branch tab execute hogi jab service = \"Graphic Design\"\nconst body = items[0].json.body || items[0].json;\n\nconst lead = {\n    name: body.name || '',\n    email: body.email || '',\n    company: body.company || body.Company || '',\n    service: body.service || '',\n    budget: body.budget,\n    message: body.message || '',\n    category: \"Design\"\n};\n\nreturn [{ json: lead }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        576
+      ],
+      "id": "99c67036-db6e-45f7-927b-14eeaf5e7dba",
+      "name": "Graphic Design"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/lead-intake",
+        "options": {
+          "rawBody": false,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "status",
+                "value": "success"
+              },
+              {
+                "name": "message",
+                "value": "Lead received successfully"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -720,
+        400
+      ],
+      "id": "afbfc127-e708-4b01-a168-fae5408c4a0f",
+      "name": "Receive Lead",
+      "webhookId": "d6662946-9b5c-4093-b69c-41ed8d567116"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "25540b45-57f8-435a-b971-b096c58403d0",
+              "leftValue": "={{ $json.body.name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "8eaee4ed-754e-4974-a85e-807ef8f5f54a",
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "de293188-0012-404b-b5dc-c24f3d42fcce",
+              "leftValue": "={{ $json.body.budget }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "2734a5bf-8043-47d4-8cc9-5a6624637b0d",
+              "leftValue": "={{ $json.body.name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "6f59d052-851e-4049-850c-786555a7fe26",
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "a1c2b3d4-5e6f-4789-9abc-def012345678",
+              "leftValue": "={{ $json.body.service }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b2c3d4e5-6f78-4890-abcd-ef0123456789",
+              "leftValue": "={{ $json.body.service }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -496,
+        400
+      ],
+      "id": "84749471-250b-4262-85fe-7b65153baeda",
+      "name": "Validate Required Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1mh_gA0ZTZVnumnE9eQyv9nYzbd6o19AcadE8NUic73w",
+          "mode": "list",
+          "cachedResultName": "Leads Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mh_gA0ZTZVnumnE9eQyv9nYzbd6o19AcadE8NUic73w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FollowUpCount",
+              "displayName": "FollowUpCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Response",
+              "displayName": "Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LastFollowUpDate",
+              "displayName": "LastFollowUpDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        848,
+        192
+      ],
+      "id": "77828007-92bb-4857-8b54-d8761f18409b",
+      "name": "Store Lead",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fg5RsztVSd7ZyVlh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = items[0].json.body || items[0].json;\n\nreturn [{\n  json: {\n    ...body,\n    status: 'Invalid Lead',\n    reason: 'Missing required field: name, email, service or budget'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        512
+      ],
+      "id": "660386a9-1fe8-49d4-b133-395a87286174",
+      "name": "Invalid Lead"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.service }}",
+                    "rightValue": "AI Automation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ca75199d-3bfa-4834-a2e2-d3058800af94"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AI Automation"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "df1edc9e-1caf-49be-9026-754e068d0b9e",
+                    "leftValue": "={{ $json.body.service }}",
+                    "rightValue": "Website Development",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Website Development"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ef7a3f65-a5f7-4890-908c-ed596852be71",
+                    "leftValue": "={{ $json.body.service }}",
+                    "rightValue": "Data Analysis",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Data Analysis"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "52528478-0ef0-4fc1-9fa3-934b50523e5a",
+                    "leftValue": "={{ $json.body.service }}",
+                    "rightValue": "Graphic Design",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Graphic Design"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -272,
+        256
+      ],
+      "id": "c9d29014-37d0-4705-959d-716fee783d12",
+      "name": "Categorize Service"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json[\"email\"] }}",
+        "subject": "Regarding your form submission | From Softyno",
+        "emailType": "text",
+        "message": "=Dear {{ $json[\"name\"] }},  Thank you for submitting your application to Softyno.  We have successfully received your details and will review them shortly. Our team will get back to you at the earliest to discuss the next steps, including a possible meeting arrangement.  We appreciate your interest in connecting with us and look forward to speaking with you soon.  For any urgent queries, feel free to reach out to us at support@softyno.com.  Best regards, Softyno Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1072,
+        192
+      ],
+      "id": "a9ec49ba-1a0f-4df0-899b-0cb2f175a6b2",
+      "name": "Send a message",
+      "webhookId": "50eecacf-0e4c-4b7d-bf2c-71659d704cf4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZxfGePqRpmgcSQsT",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1mh_gA0ZTZVnumnE9eQyv9nYzbd6o19AcadE8NUic73w",
+          "mode": "list",
+          "cachedResultName": "Leads Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mh_gA0ZTZVnumnE9eQyv9nYzbd6o19AcadE8NUic73w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 842882908,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mh_gA0ZTZVnumnE9eQyv9nYzbd6o19AcadE8NUic73w/edit#gid=842882908"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -496,
+        1104
+      ],
+      "id": "4965eb31-fe2e-404d-af85-5609d6242288",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fg5RsztVSd7ZyVlh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -720,
+        1104
+      ],
+      "id": "9c2f3af6-a80e-41fc-aa0a-8a46be8ff8ea",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "fc-0",
+                    "leftValue": "={{ $json[\"FollowUpCount\"] }}",
+                    "rightValue": 0,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "FollowUp1"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "fc-1",
+                    "leftValue": "={{ $json[\"FollowUpCount\"] }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "FollowUp2"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "fc-2",
+                    "leftValue": "={{ $json[\"FollowUpCount\"] }}",
+                    "rightValue": 2,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "FollowUp3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        96,
+        816
+      ],
+      "id": "530c2b71-502a-42a0-aa23-32e742dc70e0",
+      "name": "FollowUp Count Router"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json[\"email\"] }}",
+        "subject": "Follow-Up #1: Let's Connect - Softyno",
+        "emailType": "text",
+        "message": "=Hi {{ $json[\"name\"] }},\\n\\nJust checking in regarding your inquiry about {{ $json[\"service\"] }}. Would love to hear your thoughts and answer any questions you may have.\\n\\nBest regards,\\nSoftyno Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        800
+      ],
+      "id": "1e2c47d5-3554-4115-9ee9-c3cf83254290",
+      "name": "Send Follow-up 1",
+      "webhookId": "webhook-send-follow-up-1",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZxfGePqRpmgcSQsT",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json[\"email\"] }}",
+        "subject": "Follow-Up #2: Quick Reminder - Softyno",
+        "emailType": "text",
+        "message": "=Hi {{ $json[\"name\"] }},\\n\\nFollowing up once more on your {{ $json[\"service\"] }} request. Let us know if you're still interested so we can move forward.\\n\\nBest regards,\\nSoftyno Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        992
+      ],
+      "id": "010267af-8bb2-4e99-8e0d-362c7fe1016a",
+      "name": "Send Follow-up 2",
+      "webhookId": "webhook-send-follow-up-2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZxfGePqRpmgcSQsT",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json[\"email\"] }}",
+        "subject": "Follow-Up #3: Final Follow-Up - Softyno",
+        "emailType": "text",
+        "message": "=Hi {{ $json[\"name\"] }},\\n\\nThis is our final follow-up regarding your {{ $json[\"service\"] }} inquiry. If we don't hear back, we'll assume you're no longer interested at this time.\\n\\nBest regards,\\nSoftyno Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        1184
+      ],
+      "id": "06465e7e-39ab-4f11-9222-16d06bb53b46",
+      "name": "Send Follow-up 3",
+      "webhookId": "webhook-send-follow-up-3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZxfGePqRpmgcSQsT",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1mh_gA0ZTZVnumnE9eQyv9nYzbd6o19AcadE8NUic73w",
+          "mode": "list",
+          "cachedResultName": "Leads Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mh_gA0ZTZVnumnE9eQyv9nYzbd6o19AcadE8NUic73w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Filter & Route Leads').item.json.email }}",
+            "FollowUpCount": "={{ 1 }}",
+            "LastFollowUpDate": "={{ $now.toISO() }}",
+            "Status": "=Active"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FollowUpCount",
+              "displayName": "FollowUpCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Response",
+              "displayName": "Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LastFollowUpDate",
+              "displayName": "LastFollowUpDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "threadId",
+              "displayName": "threadId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "labelIds",
+              "displayName": "labelIds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        800
+      ],
+      "id": "479e888c-b4a9-48f2-8be6-ab15103c1922",
+      "name": "Update After FollowUp1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fg5RsztVSd7ZyVlh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1mh_gA0ZTZVnumnE9eQyv9nYzbd6o19AcadE8NUic73w",
+          "mode": "list",
+          "cachedResultName": "Leads Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mh_gA0ZTZVnumnE9eQyv9nYzbd6o19AcadE8NUic73w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Filter & Route Leads').item.json.email }}",
+            "FollowUpCount": "={{ 2 }}",
+            "LastFollowUpDate": "={{ $now.toISO() }}",
+            "Status": "=Active",
+            "row_number": 0
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FollowUpCount",
+              "displayName": "FollowUpCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Response",
+              "displayName": "Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LastFollowUpDate",
+              "displayName": "LastFollowUpDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        992
+      ],
+      "id": "cdbdd395-883c-416e-90a9-aedd1550a6cd",
+      "name": "Update After FollowUp2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fg5RsztVSd7ZyVlh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1mh_gA0ZTZVnumnE9eQyv9nYzbd6o19AcadE8NUic73w",
+          "mode": "list",
+          "cachedResultName": "Leads Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mh_gA0ZTZVnumnE9eQyv9nYzbd6o19AcadE8NUic73w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Filter & Route Leads').item.json.email }}",
+            "FollowUpCount": "={{ 3 }}",
+            "LastFollowUpDate": "={{ $now.toISO() }}",
+            "Status": "=Active"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        1184
+      ],
+      "id": "d3006c02-cd18-4c1c-a52d-4726ffc279e0",
+      "name": "Update After FollowUp3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fg5RsztVSd7ZyVlh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1mh_gA0ZTZVnumnE9eQyv9nYzbd6o19AcadE8NUic73w",
+          "mode": "list",
+          "cachedResultName": "Leads Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mh_gA0ZTZVnumnE9eQyv9nYzbd6o19AcadE8NUic73w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json[\"email\"] }}",
+            "Status": "=Dead Lead"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FollowUpCount",
+              "displayName": "FollowUpCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Response",
+              "displayName": "Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LastFollowUpDate",
+              "displayName": "LastFollowUpDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        128,
+        1392
+      ],
+      "id": "4071f5b2-edf3-4615-ac7a-5d81c9936311",
+      "name": "Mark Dead Lead",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fg5RsztVSd7ZyVlh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const GAP_MS = 30 * 1000; // 30 seconds for testing (2 din k liye: 2 * 24 * 60 * 60 * 1000)\n\nconst results = [];\nconst now = new Date();\n\nfor (const item of items) {\n  const d = item.json;\n\n  const response = (d.Response || '').toString().trim();\n  const followUpCount = Number(d.FollowUpCount) || 0;\n\n  // Case 1: already replied -> mark clearly, no email\n  if (response !== '') {\n    results.push({ json: { ...d, _action: 'already_responded' } });\n    continue;\n  }\n\n  // Case 2: hit 3 follow-ups already -> Dead Lead, no email\n  if (followUpCount >= 3) {\n    results.push({ json: { ...d, _action: 'dead_lead' } });\n    continue;\n  }\n\n  // Case 3: check time gap since last follow-up\n  let elapsedMs = Infinity; // no date recorded yet -> treat as due immediately\n  if (d.LastFollowUpDate) {\n    const last = new Date(d.LastFollowUpDate);\n    if (!isNaN(last)) {\n      elapsedMs = now - last;\n    }\n  }\n\n  if (elapsedMs >= GAP_MS) {\n    // Case 3a: gap passed -> send the follow-up email\n    results.push({ json: { ...d, _action: 'send_followup' } });\n  } else {\n    // Case 3b: not due yet -> mark clearly, no email\n    results.push({ json: { ...d, _action: 'not_due_yet' } });\n  }\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        1104
+      ],
+      "id": "aa1aa77c-34e5-4322-b506-f996a5b8b318",
+      "name": "Filter & Route Leads"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "route-send",
+                    "leftValue": "={{ $json[\"_action\"] }}",
+                    "rightValue": "send_followup",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Send Follow-up"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "route-dead",
+                    "leftValue": "={{ $json[\"_action\"] }}",
+                    "rightValue": "dead_lead",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Dead Lead"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f1ddea3f-5143-45db-b1cd-3890741bcf6e",
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -48,
+        1088
+      ],
+      "id": "9cefb9f0-970b-4967-8a86-7e354daa9f61",
+      "name": "Route By Action"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Merge Service Branches": {
+      "main": [
+        [
+          {
+            "node": "Calculate Priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Priority": {
+      "main": [
+        [
+          {
+            "node": "Prepare Final Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Category : AI Automation": {
+      "main": [
+        [
+          {
+            "node": "Merge Service Branches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Category : Web Developement": {
+      "main": [
+        [
+          {
+            "node": "Merge Service Branches",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Add Category : Data Analysis": {
+      "main": [
+        [
+          {
+            "node": "Merge Service Branches",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Graphic Design": {
+      "main": [
+        [
+          {
+            "node": "Merge Service Branches",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Receive Lead": {
+      "main": [
+        [
+          {
+            "node": "Validate Required Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Required Fields": {
+      "main": [
+        [
+          {
+            "node": "Categorize Service",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Final Lead": {
+      "main": [
+        [
+          {
+            "node": "Store Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Categorize Service": {
+      "main": [
+        [
+          {
+            "node": "Add Category : AI Automation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add Category : Web Developement",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add Category : Data Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Graphic Design",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Lead": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter & Route Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FollowUp Count Router": {
+      "main": [
+        [
+          {
+            "node": "Send Follow-up 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Follow-up 2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Follow-up 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Follow-up 1": {
+      "main": [
+        [
+          {
+            "node": "Update After FollowUp1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Follow-up 2": {
+      "main": [
+        [
+          {
+            "node": "Update After FollowUp2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Follow-up 3": {
+      "main": [
+        [
+          {
+            "node": "Update After FollowUp3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter & Route Leads": {
+      "main": [
+        [
+          {
+            "node": "Route By Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By Action": {
+      "main": [
+        [
+          {
+            "node": "FollowUp Count Router",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Dead Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d44e6231-faca-4dc0-86a0-c57fb4652d44",
+  "meta": {
+    "instanceId": "86b0229ec6e8da551e2c724347f8e3cc6b8d2e1ef0df76ca16335bd1de259454"
+  },
+  "id": "VIWQgbkv1oPKUQZ8",
+  "tags": []
+}
